@@ -1,6 +1,17 @@
-# 🌬️ AIR GUARD: Dự Báo PM2.5 và Cảnh Báo AQI theo Trạm
+# 🌬️ Mini Project AIR GUARD: Dự Báo PM2.5 và Cảnh Báo AQI theo Trạm
 
 Dự án này là một hệ thống "end-to-end pipeline" được xây dựng trên bộ dữ liệu **Beijing Multi-Site Air Quality** (12 trạm). Mục tiêu chính là giải quyết thách thức khan hiếm nhãn AQI chuẩn bằng cách áp dụng các kỹ thuật **Học bán giám sát (Semi-supervised Learning)**.
+
+---
+
+## 👥 Thành viên Nhóm
+
+| STT | Họ và Tên | Mã Sinh Viên | Vai trò |
+|---|---|---|---|
+| 1 | Vũ Ngọc Bảo | 1771020079 | Trưởng nhóm, Code chính |
+| 2 | Nguyễn Đức Mạnh | 1771020456 | Phân tích EDA, Viết báo cáo |
+| 3 | Hoàng Minh Chí | 1771020096 | Chạy mô hình |
+| 4 | Trần Tiến Quang | 1771020569 | Viết báo cáo |
 
 ---
 
