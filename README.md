@@ -2,6 +2,10 @@
 
 Dự án này là một hệ thống "end-to-end pipeline" được xây dựng trên bộ dữ liệu **Beijing Multi-Site Air Quality** (12 trạm). Mục tiêu chính là giải quyết thách thức khan hiếm nhãn AQI chuẩn bằng cách áp dụng các kỹ thuật **Học bán giám sát (Semi-supervised Learning)**.
 
+**Môn học:** Khai phá dữ liệu (Data Mining)  
+**Nhóm:** 8  
+**Giảng viên:** ThS. Lê Thị Thùy Trang / ThS. Nguyễn Duy Khương
+
 ---
 
 ## 👥 Thành viên Nhóm
