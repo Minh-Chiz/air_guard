@@ -1,123 +1,82 @@
-# Air Quality Timeseries — PM2.5 Forecasting & AQI Alerts (Supervised + Semi‑Supervised)
+# 🌬️ AIR GUARD: Dự Báo PM2.5 và Cảnh Báo AQI theo Trạm
 
-Mini-project “end‑to‑end pipeline” trên bộ **Beijing Multi‑Site Air Quality (12 stations)** nhằm xây dựng:
-1) **Dự báo PM2.5** (regression + ARIMA)  
-2) **Phân lớp AQI (AQI level/class)** để **cảnh báo theo trạm**  
-3) **Bán giám sát (Semi‑Supervised Learning)** để cải thiện khi **thiếu nhãn AQI / nhãn không chuẩn** (Self‑Training → Co‑Training)
-
-Thiết kế theo triết lý:
-- **OOP**: thư viện trong `src/` (train/eval/feature engineering).
-- **Notebook‑per‑task**: mỗi notebook làm 1 nhiệm vụ rõ ràng.
-- **Papermill**: chạy pipeline tự động bằng `run_papermill.py`.
+Dự án này là một hệ thống "end-to-end pipeline" được xây dựng trên bộ dữ liệu **Beijing Multi-Site Air Quality** (12 trạm). Mục tiêu chính là giải quyết thách thức khan hiếm nhãn AQI chuẩn bằng cách áp dụng các kỹ thuật **Học bán giám sát (Semi-supervised Learning)**.
 
 ---
 
-## 1) Dataset
-
-- Nguồn: **Beijing Multi‑Site Air Quality** (12 stations, dữ liệu theo giờ).
-- Repo hỗ trợ 2 cách nạp dữ liệu trong notebook `preprocessing_and_eda.ipynb`:
-  - **(Khuyến nghị cho lớp học)** dùng file ZIP local:
-    - đặt file vào `data/raw/PRSA2017_Data_20130301-20170228.zip`
-    - set `USE_UCIMLREPO=False`
-  - dùng `ucimlrepo` (nếu notebook có hỗ trợ trong code): set `USE_UCIMLREPO=True`
-
-> Lưu ý “leakage”: **không dùng trực tiếp `PM2.5` / `pm25_24h` trong feature đầu vào cho mô hình phân lớp AQI**.
+## 📌 1. Mục tiêu dự án
+* **Dự báo PM2.5**: Sử dụng hồi quy và ARIMA.
+* **Phân lớp AQI**: Phân loại mức độ ô nhiễm để đưa ra cảnh báo theo từng trạm.
+* **Học bán giám sát**: Cải thiện mô hình bằng thuật toán **Self-Training** và **Co-Training** khi dữ liệu bị thiếu nhãn hoặc nhãn không chuẩn.
+* **Đánh giá & So sánh**: So sánh hiệu năng giữa mô hình giám sát truyền thống (Baseline) và các phương pháp bán giám sát.
 
 ---
 
-## 2) Cấu trúc thư mục
-
-```
-air_quality_timeseries_with_semi/
-├─ data/
-│  ├─ raw/                # ZIP dữ liệu gốc
-│  └─ processed/          # parquet + metrics + predictions + alerts
-├─ notebooks/
-│  ├─ preprocessing_and_eda.ipynb
-│  ├─ feature_preparation.ipynb
-│  ├─ classification_modelling.ipynb
-│  ├─ regression_modelling.ipynb
-│  ├─ arima_forecasting.ipynb
-│  ├─ semi_dataset_preparation.ipynb          
-│  ├─ semi_self_training.ipynb                
-│  ├─ semi_co_training.ipynb                  
-│  ├─ semi_supervised_report.ipynb            
-│  └─ runs/                                   # output notebooks khi chạy papermill
-├─ src/
-│  ├─ classification_library.py
-│  ├─ regression_library.py
-│  ├─ timeseries_library.py
-│  └─ semi_supervised_library.py              
-├─ run_papermill.py
-├─ requirements.txt
-└─ README.md
-```
-
----
-
-## 3) Cài đặt môi trường
-
-### 3.1 Tạo môi trường (Conda) và kernel cho Papermill
-Repo mặc định chạy papermill với kernel tên **`beijing_env`** (xem `run_papermill.py`).
+## 🛠️ 2. Cài đặt môi trường
+Dự án được triển khai trên môi trường ảo Conda với Python 3.11.
 
 ```bash
+# Tạo môi trường ảo
 conda create -n beijing_env python=3.11 -y
 conda activate beijing_env
+
+# Cài đặt các thư viện cần thiết
 pip install -r requirements.txt
 
-# đăng ký kernel để Papermill gọi được
+# Đăng ký kernel cho Jupyter Notebook
 python -m ipykernel install --user --name beijing_env --display-name "beijing_env"
 ```
 
-### 3.2 Kiểm tra nhanh
-```bash
-python -c "import pandas, sklearn, papermill; print('OK')"
+---
+
+## 🚀 3. Pipeline thực hiện (Notebook-per-task)
+Quy trình được chia nhỏ thành từng nhiệm vụ cụ thể để dễ quản lý và theo dõi:
+
+| STT | Notebook | Mục tiêu |
+|---:|---|---|
+| 01 | `preprocessing_and_eda.ipynb`| Làm sạch dữ liệu, tạo đặc trưng thời gian cơ bản. |
+| 02 | `semi_dataset_preparation.ipynb`| Giả lập thiếu nhãn (`LABEL_MISSING_FRACTION`) trong tập huấn luyện. |
+| 03 | `feature_preparation.ipynb`| Xây dựng tập đặc trưng hoàn chỉnh cho phân lớp. |
+| 04 | `classification_modelling.ipynb`| Huấn luyện mô hình **Supervised Baseline**. |
+| 05 | `semi_self_training.ipynb`| Thực hiện vòng lặp **Self-Training** với ngưỡng $\tau$. |
+| 06 | `semi_co_training.ipynb`| Thực hiện **Co-Training** với 2 góc nhìn đặc trưng (Views). |
+| 07 | `semi_supervised_report.ipynb`| Tổng hợp báo cáo, so sánh Accuracy, F1-macro và cảnh báo trạm. |
+
+---
+
+## 🔬 4. Phương pháp Học bán giám sát
+
+### Self-Training (Tự huấn luyện)
+Sử dụng mô hình ban đầu được huấn luyện trên tập nhỏ có nhãn để dự đoán cho dữ liệu chưa có nhãn. Các mẫu có độ tin cậy $P \ge \tau$ (mặc định $\tau = 0.9$) sẽ được gán nhãn giả (pseudo-labels) và bổ sung vào tập huấn luyện.
+
+### Co-Training (Đồng huấn luyện)
+Sử dụng hai mô hình huấn luyện song song trên hai nhóm đặc trưng độc lập (View 1: Thời gian; View 2: Môi trường/Khí tượng). Hai mô hình trao đổi những mẫu mà chúng tự tin nhất để hỗ trợ lẫn nhau.
+
+---
+
+## 📁 5. Cấu trúc thư mục
+
+```
+air_guard/
+├─ data/
+│  ├─ raw/           # File ZIP dữ liệu gốc PRSA2017
+│  └─ processed/      # File parquet, metrics và các bản ghi cảnh báo
+├─ notebooks/        # Các file Jupyter Notebook theo pipeline
+├─ src/              # Thư viện mã nguồn xử lý (OOP)
+├─ run_papermill.py  # Script chạy toàn bộ pipeline tự động
+├─ requirements.txt  # Danh sách thư viện cần thiết
+└─ README.md         # Tài liệu dự án
 ```
 
 ---
 
-## 4) Chạy pipeline (Papermill)
-
-Chạy toàn bộ pipeline:
+## 📈 6. Cách chạy dự án
 
 ```bash
 python run_papermill.py
 ```
 
-Kết quả:
-- Notebook chạy xong sẽ nằm ở `notebooks/runs/*_run.ipynb`
-- Artefacts nằm ở `data/processed/` (metrics, predictions, alerts, parquet)
-
----
-
-## 5) Mô tả pipeline notebooks (Notebook‑per‑task)
-
-| Thứ tự | Notebook | Mục tiêu | Output chính |
-|---:|---|---|---|
-| 01 | `preprocessing_and_eda.ipynb` | đọc dữ liệu, làm sạch, tạo time features cơ bản | `data/processed/cleaned.parquet` |
-| 02 | `semi_dataset_preparation.ipynb` | **giữ dữ liệu chưa nhãn + giả lập thiếu nhãn (train‑only)** | `data/processed/dataset_for_semi.parquet` |
-| 03 | `feature_preparation.ipynb` | tạo dataset supervised cho phân lớp | `data/processed/dataset_for_clf.parquet` |
-| 04 | `semi_self_training.ipynb` | **Self‑Training** cho AQI classification | `metrics_self_training.json`, `alerts_self_training_sample.csv` |
-| 05 | `semi_co_training.ipynb` | **Co‑Training (2 views)** cho AQI classification | `metrics_co_training.json`, `alerts_co_training_sample.csv` |
-| 06 | `classification_modelling.ipynb` | baseline supervised classification | `metrics.json`, `predictions_sample.csv` |
-| 07 | `regression_modelling.ipynb` | dự báo PM2.5 (regression) | `regression_metrics.json`, `regressor.joblib` |
-| 08 | `arima_forecasting.ipynb` | ARIMA forecasting cho 1 trạm | `arima_pm25_*` |
-| 09 | `semi_supervised_report.ipynb` | **Storytelling report**: so sánh baseline vs semi + alert theo trạm | notebook report chạy trong `notebooks/runs/` |
-
----
-
-## 6) Thư viện OOP (src/)
-
-### 6.1 `src/classification_library.py`
-- `time_split(df, cutoff)`: chia train/test theo thời gian
-- `train_classifier(train_df, test_df, target_col='aqi_class')` → trả về `{model, metrics, pred_df}`
-- Guard leakage: loại cột như `PM2.5`, `pm25_24h`, `datetime` khỏi features.
-
-### 6.2 `src/semi_supervised_library.py` 
-- `mask_labels_time_aware(...)`: giả lập thiếu nhãn **chỉ trong TRAIN**
-- `SelfTrainingAQIClassifier`: vòng lặp pseudo‑label theo ngưỡng `tau`
-- `CoTrainingAQIClassifier`: co‑training 2 views + late‑fusion
-- `add_alert_columns(...)`: tạo `is_alert` theo ngưỡng mức AQI (vd từ `"Unhealthy"`)
+Kết quả báo cáo sẽ được sinh ra tại thư mục `notebooks/runs/`.
 
 ---
 
@@ -149,15 +108,11 @@ Xây dựng hệ thống:
      - **Auto split views** (để `VIEW1_COLS=None`, `VIEW2_COLS=None`)
      - **Manual views**: tự thiết kế 2 views và giải thích vì sao hợp lý.
 
-
-## 8) Chạy nhanh từng notebook (không dùng Papermill)
-Bạn có thể mở Jupyter và chạy tuần tự từng notebook theo thứ tự ở mục (5).
-
 ---
 
-## 9) Author
+## 8) Author
 Project được thực hiện bởi:
 Trang Le
 
-## 10) License
+## 9) License
 MIT — sử dụng tự do cho nghiên cứu, học thuật và ứng dụng nội bộ.
