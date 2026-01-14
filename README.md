@@ -123,7 +123,7 @@ Xây dựng hệ thống:
 
 ## 8) Author
 Project được thực hiện bởi:
-Trang Le
+**Trang Le**
 
 ## 9) License
 MIT — sử dụng tự do cho nghiên cứu, học thuật và ứng dụng nội bộ.
